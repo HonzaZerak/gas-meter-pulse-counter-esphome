@@ -28,9 +28,12 @@ Wi-Fi or Home Assistant restarts (max. 15 min of pulses lost on a power failure)
 *Elster BK-G4 (1 imp = 0.01 m³) with a 3D-printed holder (orange) in the meter's sensor slot under the counter,
 reed contact inside, cable to the ESP.*
 
-![Reed contact – illustration](docs/reed-contact.png)
-*The reed contact used in the holder (illustration): normally open, closes each time the magnet in the last digit
-wheel of the meter passes by.*
+### Reed contact from a Sonoff door sensor
+![Reed contact from a Sonoff Zigbee door sensor – where it is, where to desolder, how to connect](docs/reed-from-sonoff.png)
+*Illustration. The Sonoff Zigbee door/window sensor (CC2530 board) has a small SMD reed contact (MEDER) along the
+edge of its PCB. Remove the battery, desolder both ends, solder it to one pair of the UTP cable, insulate with
+heat-shrink and push it into the 3D-printed holder. The reed is normally open and closes each time the magnet in
+the last digit wheel of the meter passes by.*
 
 ### Reed holder (3D print)
 Most gas meters with a pulse output (Elster / Honeywell BK-G4, BK-G2.5, BK-G6 …) have a slot under the counter for a
