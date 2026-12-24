@@ -18,13 +18,19 @@ Wi-Fi or Home Assistant restarts (max. 15 min of pulses lost on a power failure)
 
 ## Hardware used
 * **ESP8266 NodeMCU**, powered from a USB charger
-* **Reed-contact pulse cable** on the gas meter's pulse output (two-wire, dry contact – no power needed)
+* **Reed contact** at the end of the cable, sitting in the holder on the gas meter (two-wire, dry contact – no power
+  needed). Mine is a small SMD reed contact (MEDER) **taken out of a Sonoff door/window sensor** – it has to be
+  **desoldered** from the sensor PCB.
 * **~15 m of UTP cable** from the gas meter to the ESP – connected **directly** to the ESP pins, no extra parts
   (the ESP's internal pull-up + 20 ms debounce in the YAML are enough, even over this length)
 
 ![Gas meter with the reed holder](docs/gas-meter.jpg)
 *Elster BK-G4 (1 imp = 0.01 m³) with a 3D-printed holder (orange) in the meter's sensor slot under the counter,
 reed contact inside, cable to the ESP.*
+
+![Reed contact – illustration](docs/reed-contact.png)
+*The reed contact used in the holder (illustration): normally open, closes each time the magnet in the last digit
+wheel of the meter passes by.*
 
 ### Reed holder (3D print)
 Most gas meters with a pulse output (Elster / Honeywell BK-G4, BK-G2.5, BK-G6 …) have a slot under the counter for a

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="340" viewBox="0 0 1000 340" font-family="DejaVu Sans, Arial">
+<rect width="1000" height="340" fill="#fff"/>
+<text x="500" y="36" text-anchor="middle" font-size="22" font-weight="bold">Reed contact (SMD, e.g. MEDER) – taken out of a Sonoff door sensor</text>
+<path d="M150 170 h-60 v18 h-30" fill="none" stroke="#9e9e9e" stroke-width="7" stroke-linejoin="round"/>
+<path d="M850 150 h60 v-18 h30" fill="none" stroke="#9e9e9e" stroke-width="7" stroke-linejoin="round"/>
+<rect x="150" y="125" width="700" height="70" rx="6" fill="#1c1c1c"/>
+<rect x="150" y="125" width="700" height="14" rx="6" fill="#333"/>
+<text x="500" y="172" text-anchor="middle" font-size="30" fill="#e0e0e0" letter-spacing="3">REED  ·  NO</text>
+<text x="60" y="225" font-size="14" fill="#555">solder pad</text>
+<text x="880" y="112" font-size="14" fill="#555">solder pad</text>
+<g font-size="15">
+<text x="40" y="262" fill="#2e7d32">• Normally open – closes when the magnet in the last digit wheel of the meter passes by.</text>
+<text x="40" y="287" fill="#555">• Desolder it carefully from the Sonoff door/window sensor PCB (hot-air or two irons), the glass inside is fragile.</text>
+<text x="40" y="312" fill="#555">• Solder the two wires of the cable to the pads, insulate with heat-shrink, put it into the 3D-printed holder.</text>
+</g>
+</svg>
