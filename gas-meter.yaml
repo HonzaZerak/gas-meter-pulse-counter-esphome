@@ -1,0 +1,158 @@
+esphome:
+  name: gas-meter
+  friendly_name: Gas meter
+  on_boot:
+    - priority: -100
+      then:
+        # if HA does not answer within 90 s, start publishing the ESP's own reading
+        - delay: 90s
+        - lambda: 'id(gas_sync) = true;'
+        - component.update: gas_meter_reading
+
+esp8266:
+  board: nodemcu
+  restore_from_flash: true   # the reading survives a power failure
+
+preferences:
+  flash_write_interval: 15min   # write to flash at most once per 15 min
+
+# GAS METER – counted in the ESP (an HA automation loses pulses during HA restarts / Wi-Fi outages)
+# 1 pulse = 0.01 m³ = 10 l; correct the reading with the "Set reading" entity
+globals:
+  - id: gas_litres
+    type: int
+    restore_value: true
+    initial_value: '0'   # <-- your meter reading in litres (m³ × 1000), or set it later via the number entity
+  - id: gas_sync
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+
+logger:
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+  ap:
+    ssid: "GasMeter-Fallback"
+    password: !secret ap_password
+
+captive_portal:
+
+web_server:
+  port: 80
+
+
+
+# ============================================================
+# SENSORS
+# ============================================================
+
+sensor:
+
+  # ----------------------------------------------------------
+  # GAS METER – reading counted in the ESP
+  # ----------------------------------------------------------
+  - platform: template
+    name: "Reading"
+    id: gas_meter_reading
+    device_class: gas
+    state_class: total_increasing
+    unit_of_measurement: m³
+    accuracy_decimals: 2
+    lambda: |-
+      if (!id(gas_sync)) return {};
+      return id(gas_litres) / 1000.0f;
+    update_interval: 60s
+
+  # Safety: after boot take over the HA value if HA is ahead by max. 1 m³
+  - platform: homeassistant
+    id: ha_gas_m3
+    entity_id: input_number.gas_meter_m3
+    internal: true
+    on_value:
+      - lambda: |-
+          if (id(gas_sync) || isnan(x)) return;
+          int ha = (int) lroundf(x * 1000.0f);
+          int diff = ha - id(gas_litres);
+          if (diff > 0 && diff <= 1000) {
+            id(gas_litres) = ha;
+            ESP_LOGI("gas_meter", "Took over reading from HA: +%d l", diff);
+          }
+          id(gas_sync) = true;
+      - component.update: gas_meter_reading
+
+
+# ============================================================
+# BINARY SENSORS
+# ============================================================
+
+binary_sensor:
+
+  # ----------------------------------------------------------
+  # GAS METER - DRY CONTACT
+  #
+  # D7 / GPIO13
+  #
+  # Contact CLOSED -> GPIO is LOW
+  # Contact OPEN   -> GPIO is HIGH
+  #
+  # Device class OPENING:
+  #   ON  = OPEN
+  #   OFF = CLOSED
+  #
+  # Resulting entity:
+  #   binary_sensor.gas_meter_pulse_contact
+  # ----------------------------------------------------------
+
+
+  - platform: gpio
+    name: "Pulse contact"
+    id: gas_pulse_contact
+    device_class: opening
+    pin:
+      number: GPIO13
+      mode:
+        input: true
+        pullup: true
+    filters:
+      - delayed_on: 20ms
+      - delayed_off: 20ms
+    on_release:   # contact closes (OFF) = 1 pulse = 10 l
+      - lambda: 'id(gas_litres) += 10;'
+      - component.update: gas_meter_reading
+
+
+number:
+  - platform: template
+    name: "Set reading"
+    id: gas_meter_set
+    entity_category: config
+    unit_of_measurement: m³
+    min_value: 0
+    max_value: 999999
+    step: 0.01
+    mode: box
+    lambda: 'return id(gas_litres) / 1000.0f;'
+    update_interval: 60s
+    set_action:
+      - lambda: 'id(gas_litres) = (int) lroundf(x * 1000.0f);'
+      - component.update: gas_meter_reading
+
+# ============================================================
+# RESTART NODEMCU
+# ============================================================
+
+button:
+
+  - platform: restart
+    name: "ESP restart"
+  
