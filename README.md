@@ -16,6 +16,11 @@ Wi-Fi or Home Assistant restarts (max. 15 min of pulses lost on a power failure)
 ![Entities in Home Assistant](docs/ha-entities.png)
 *What you get in Home Assistant – real entities and values from my installation.*
 
+![Gas consumption per day](docs/ha-gas-daily.png)
+![Gas consumption per hour](docs/ha-gas-hourly.png)
+*Real data from my house (December, heating + hot water): daily consumption from the Energy / statistics card and
+hourly sums on one day – this is what the pulse counter gives you in Home Assistant.*
+
 ## Hardware used
 * **ESP8266 NodeMCU**, powered from a USB charger
 * **Reed contact** at the end of the cable, sitting in the holder on the gas meter (two-wire, dry contact – no power
